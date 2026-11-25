@@ -3,6 +3,12 @@ import { ViewGroup } from '../libs/enums/view.enum';
 
 const viewSchema = new Schema(
   {
+    // A sparse key protects new records without rewriting historical views.
+    viewKey: {
+      type: String,
+      select: false,
+    },
+
     viewGroup: {
       type: String,
       enum: ViewGroup,
@@ -22,5 +28,7 @@ const viewSchema = new Schema(
   },
   { timestamps: true }
 );
+
+viewSchema.index({ viewKey: 1 }, { unique: true, sparse: true });
 
 export default mongoose.model('View', viewSchema);

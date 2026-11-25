@@ -70,27 +70,21 @@ class ProductService {
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
     if (memberId) {
-      // Check Exitence
       const input: ViewInput = {
         memberId: memberId,
         viewRefId: productId,
         viewGroup: ViewGroup.PRODUCT,
       };
-      const existView = await this.viewService.checkViewExistence(input);
-      console.log('existView:', !!existView);
-
-      if (!existView) {
-        // Insert View
-        await this.viewService.insertMemberView(input);
+      const isFirstView = await this.viewService.registerMemberView(input);
+      if (isFirstView) {
+        result = await this.productModel
+          .findByIdAndUpdate(
+            productId,
+            { $inc: { productViews: 1 } },
+            { new: true }
+          )
+          .exec();
       }
-      // Increse Counts
-      result = await this.productModel
-        .findByIdAndUpdate(
-          productId,
-          { $inc: { productViews: +1 } },
-          { new: true }
-        )
-        .exec();
     }
     return result;
   }
