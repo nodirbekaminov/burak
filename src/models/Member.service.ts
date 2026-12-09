@@ -1,4 +1,3 @@
-import { error } from 'console';
 import { MemberStatus, MemberType } from '../libs/enums/member.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
 import {
